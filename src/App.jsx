@@ -15,7 +15,7 @@ useEffect(() => {
    <SettingsContext.Provider value={{ largeText, setLargeText }}>
       <div className="bg-[#f5f5f5] font-light text-[#111]">
         <Notes />
-        <Info name="Juan Dela Cruz" />
+        <Info name="Ythan Erik Jon Gerzon" />
       </div>
     </SettingsContext.Provider>
   )

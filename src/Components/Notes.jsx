@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import NoteCard from "./NoteCard.jsx";
 
-const API_URL = import.meta.env.VITE_API_URL
+const API_URL = import.meta.env.VITE_API_URL;
 
 function Notes() {
-  const [notes, setNotes] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [notes, setNotes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [form, setForm] = useState(() => {
     const savedDraft = localStorage.getItem("draft");
     return savedDraft ? JSON.parse(savedDraft) : { title: "", body: "" };
@@ -15,27 +15,27 @@ function Notes() {
   const titleRef = useRef(null);
 
   useEffect(() => {
-     let ignore = false
+    let ignore = false;
 
     async function loadNotes() {
       try {
-          const res = await fetch(API_URL + '/notes')
+        const res = await fetch(API_URL + "/notes");
         if (!res.ok) {
-          throw new Error('The server answered ' + res.status)
+          throw new Error("The server answered " + res.status);
         }
-        const data = await res.json()
-        if (!ignore) setNotes(data)
+        const data = await res.json();
+        if (!ignore) setNotes(data);
       } catch (err) {
-        if (!ignore) setError(err.message)
+        if (!ignore) setError(err.message);
       }
-      if (!ignore) setLoading(false)
+      if (!ignore) setLoading(false);
     }
- 
-    loadNotes()
+
+    loadNotes();
     return () => {
-      ignore = true
-    }
-  }, [])
+      ignore = true;
+    };
+  }, []);
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -57,27 +57,37 @@ function Notes() {
       return;
     }
     try {
-      const res = await fetch(API_URL + '/notes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch(API_URL + "/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title, body }),
-      })
+      });
       if (!res.ok) {
-        throw new Error('The server answered ' + res.status)
+        throw new Error("The server answered " + res.status);
       }
-      const newNote = await res.json()
-      setNotes([...notes, newNote])
-      setForm({ title: '', body: '' })
-      titleRef.current.focus()
+      const newNote = await res.json();
+      setNotes([...notes, newNote]);
+      setForm({ title: "", body: "" });
+      localStorage.removeItem("draft");
+      titleRef.current.focus();
     } catch (err) {
-      setError(err.message)
+      setError(err.message);
     }
-    localStorage.removeItem("draft");
-    titleRef.current.focus();
   }
+
   const handleDelete = useCallback(
-    (id) => {
-      setNotes(notes.filter((note) => note.id !== id));
+    async (id) => {
+      try {
+        const res = await fetch(API_URL + "/notes/" + id, {
+          method: "DELETE",
+        });
+        if (!res.ok) {
+          throw new Error("The server answered " + res.status);
+        }
+        setNotes(notes.filter((note) => note.id !== id));
+      } catch (err) {
+        setError(err.message);
+      }
     },
     [notes],
   );
@@ -88,6 +98,7 @@ function Notes() {
       note.title.toLowerCase().includes(search.toLowerCase()),
     );
   }, [notes, search]);
+
   return (
     <div className="grid min-h-screen grid-cols-[420px_1fr]">
       <aside className="sticky top-0 flex h-screen flex-col gap-5 bg-white px-8 py-9 shadow-[0_2px_4px_0_rgba(0,0,0,0.2),0_25px_50px_0_rgba(0,0,0,0.1)]">
@@ -156,7 +167,7 @@ function Notes() {
             </li>
           ))}
         </ul>
-        = {loading && <p className="text-lg text-[#949494]">Loading notes...</p>}
+        {loading && <p className="text-lg text-[#949494]">Loading notes...</p>}
         {error && <p className="text-lg text-[#b83f45]">{error}</p>}
         {!loading && !error && shownNotes.length === 0 && (
           <p className="text-lg text-[#949494]">No notes found</p>
